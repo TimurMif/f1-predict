@@ -36,6 +36,11 @@ public record GrandPrixDto
     public required int Year { get; init; }
     
     /// <summary>
+    /// Все сессии этапа отменены. После перенумерации у отменённого этапа RoundNumber = 0
+    /// </summary>
+    public bool IsCancelled { get; init; }
+    
+    /// <summary>
     /// Навигационное свойство со списком сессий, которые включены в это Гран при
     /// </summary>
     public required List<SessionDto> Sessions { get; init; }

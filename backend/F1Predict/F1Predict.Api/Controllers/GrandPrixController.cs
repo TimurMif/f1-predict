@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using F1Predict.Contracts.Dto;
 using F1Predict.Contracts.ServiceInterfaces;
 using Microsoft.AspNetCore.Mvc;
@@ -15,8 +16,9 @@ public class GrandPrixController(IGrandPrixService grandPrixService) : Controlle
     /// Список всех этапов с сессиями.
     /// </summary>
     [HttpGet]
-    public async Task<ActionResult<List<GrandPrixDto>>> GetAll()
-        => Ok(await grandPrixService.GetAllAsync());
+    [HttpGet]
+    public async Task<ActionResult<List<GrandPrixDto>>> GetAll([FromQuery] int? year)
+        => Ok(await grandPrixService.GetAllAsync(year));
 
     /// <summary>
     /// Этап по Id.
@@ -44,6 +46,23 @@ public class GrandPrixController(IGrandPrixService grandPrixService) : Controlle
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, [FromBody] GrandPrixEditDto dto)
         => await grandPrixService.UpdateAsync(id, dto) ? NoContent() : NotFound();
+    
+    /// <summary>
+    /// Отменить этап целиком (все ещё не прошедшие сессии).
+    /// </summary>
+    [HttpPost("{id:int}/cancel")]
+    public async Task<ActionResult<GrandPrixDto>> Cancel(int id)
+    {
+        var grandPrix = await grandPrixService.CancelAsync(id);
+        return grandPrix is null ? NotFound() : Ok(grandPrix);
+    }
+    
+    /// <summary>
+    /// Расставить номера этапов сезона по дате первой сессии (отменённые получают номер 0).
+    /// </summary>
+    [HttpPost("renumber")]
+    public async Task<ActionResult<List<GrandPrixDto>>> Renumber([FromQuery, Range(1950, 2100)] int year)
+        => Ok(await grandPrixService.RenumberAsync(year));
 
     /// <summary>
     /// Удалить этап (только если в нём нет сессий).

@@ -32,6 +32,11 @@ public class F1PredictContext
     public List<Session> Sessions { get; set; } = [];
     
     /// <summary>
+    /// Состояния сезонов
+    /// </summary>
+    public List<Season> Seasons { get; set; } = [];
+    
+    /// <summary>
     /// Список с результатами каждого пилота
     /// </summary>
     public List<DriverResult> DriverResults { get; set; } = [];

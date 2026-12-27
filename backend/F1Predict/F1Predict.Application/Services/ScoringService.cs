@@ -15,7 +15,9 @@ public class ScoringService(
     IRepository<DriverResult> driverResultRepository,
     IRepository<Prediction> predictionRepository,
     IRepository<User> userRepository,
-    IRepository<UserInChampionship> userInChampionshipRepository) : IScoringService
+    IRepository<UserInChampionship> userInChampionshipRepository,
+    IRepository<GrandPrix> grandPrixRepository,
+    TimeProvider timeProvider) : IScoringService
 {
     /// <summary>
     /// Сколько первых позиций должно быть в результатах: пилот на 4-м месте
@@ -48,6 +50,8 @@ public class ScoringService(
             .Where(p => p.SessionId == sessionId)
             .ToList();
         var memberships = await userInChampionshipRepository.GetAllAsync();
+        var grandPrix = await grandPrixRepository.GetByIdAsync(session.GrandPrixId);
+        var isCurrentSeason = grandPrix?.Year == timeProvider.GetUtcNow().Year;
 
         var totalAwarded = 0;
         foreach (var prediction in predictions)
@@ -61,7 +65,7 @@ public class ScoringService(
             await predictionRepository.UpdateAsync(prediction);
             totalAwarded += points;
 
-            if (delta == 0) continue;
+            if (delta == 0 || !isCurrentSeason) continue;
 
             var user = await userRepository.GetByIdAsync(prediction.UserId);
             if (user is null) continue;

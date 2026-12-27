@@ -10,7 +10,7 @@ public interface IGrandPrixService
     /// <summary>
     /// Возвращает список всех гран при
     /// </summary>
-    public Task<List<GrandPrixDto>> GetAllAsync();
+    public Task<List<GrandPrixDto>> GetAllAsync(int? year = null);
 
     /// <summary>
     /// Возвращает гран при по его Id
@@ -31,4 +31,14 @@ public interface IGrandPrixService
     /// Удаляет гран при по его Id
     /// </summary>
     public Task<bool> DeleteAsync(int id);
+    
+    /// <summary>
+    /// Отменяет все ещё не прошедшие сессии этапа
+    /// </summary>
+    public Task<GrandPrixDto?> CancelAsync(int id);
+
+    /// <summary>
+    /// Расставляет номера этапов сезона по дате первой сессии; отменённые этапы получают номер 0
+    /// </summary>
+    public Task<List<GrandPrixDto>> RenumberAsync(int year);
 }

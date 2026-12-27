@@ -113,7 +113,7 @@ public class DataSeeder
             ("Australian Grand Prix", "Albert Park", "Australia", 1, 2026),
             ("Chinese Grand Prix", "Shanghai GP", "China", 2, 2026),
             ("Japanese Grand Prix", "Suzuka", "Japan", 3, 2026),
-            ("Miami Grand Prix", "Miami International Autodrome", "USA", 4, 2026),
+            ("Miami Grand Prix", "Miami International Autodrome", "USA", 4, 2027),
         };
 
         for (var i = 0; i < data.Length; i++)

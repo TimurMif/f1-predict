@@ -198,7 +198,8 @@ public static class MappingExtensions
             Country = g.Country,
             RoundNumber = g.RoundNumber,
             Year = g.Year,
-            Sessions = g.Sessions.Select(s => s.ToDto()).ToList()
+            IsCancelled = g.IsCancelled(),
+            Sessions = g.Sessions.OrderBy(s => s.DateStart).Select(s => s.ToDto()).ToList()
         };
     }
 

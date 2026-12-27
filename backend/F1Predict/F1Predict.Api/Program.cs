@@ -1,4 +1,6 @@
 using System.Text.Json.Serialization;
+using F1Predict.Api;
+using F1Predict.Api.BackgroundServices;
 using F1Predict.Api.ErrorHandling;
 using F1Predict.Application.Interfaces;
 using F1Predict.Application.Services;
@@ -44,6 +46,16 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IUserInChampionshipService, UserInChampionshipService>();
 builder.Services.AddScoped<IUsersChampionshipService, UsersChampionshipService>();
 builder.Services.AddScoped<IScoringService, ScoringService>();
+
+if (builder.Environment.IsDevelopment() &&
+    DateTimeOffset.TryParse(builder.Configuration["FakeNow"], out var fakeNow))
+    builder.Services.AddSingleton<TimeProvider>(new FixedTimeProvider(fakeNow));
+else
+    builder.Services.AddSingleton(TimeProvider.System);
+
+builder.Services.AddScoped<IRepository<Season>, SeasonRepository>();
+builder.Services.AddScoped<ISeasonService, SeasonService>();
+builder.Services.AddHostedService<SeasonMaintenanceService>();
 
 builder.Services.AddOpenApi();
 

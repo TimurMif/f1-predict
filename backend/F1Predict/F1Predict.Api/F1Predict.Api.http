@@ -143,3 +143,118 @@ Content-Type: application/json
 
 ### ...и пробуем считать (Id 11) -> 409, нужны результаты
 POST {{host}}/api/sessions/11/score
+
+
+
+
+
+
+### ===== Фильтр и сортировка =====
+
+### Все этапы: сначала сезон 2026 (1, 2, 3), потом 2027
+GET {{host}}/api/grand-prix
+
+### Только 2026 (три этапа по порядку номеров)
+GET {{host}}/api/grand-prix?year=2026
+
+
+### ===== Замена этапа по ходу сезона =====
+
+### Бахрейн, этап 4 -> 201 (Id 5)
+POST {{host}}/api/grand-prix
+Content-Type: application/json
+
+{ "name": "Bahrain Grand Prix", "circuitName": "Sakhir", "country": "Bahrain", "roundNumber": 4, "year": 2026 }
+
+### Две запланированные сессии Бахрейна -> 201 (Id 11 и 12)
+POST {{host}}/api/sessions
+Content-Type: application/json
+
+{ "grandPrixId": 5, "name": "Qualifying", "type": "Qualifying", "dateStart": "2026-04-11T14:00:00Z", "dateEnd": "2026-04-11T15:00:00Z", "status": "Scheduled" }
+
+###
+POST {{host}}/api/sessions
+Content-Type: application/json
+
+{ "grandPrixId": 5, "name": "Race", "type": "Race", "dateStart": "2026-04-12T15:00:00Z", "dateEnd": "2026-04-12T17:00:00Z", "status": "Scheduled" }
+
+### Сезон 2026 пока не завершён (есть запланированные сессии): isFinished = false
+GET {{host}}/api/seasons/2026
+
+### Бахрейн отменяют -> 200, isCancelled = true, обе сессии Cancelled
+POST {{host}}/api/grand-prix/5/cancel
+
+### Повторная отмена -> 409
+POST {{host}}/api/grand-prix/5/cancel
+
+### Несуществующий этап -> 404
+POST {{host}}/api/grand-prix/999/cancel
+
+### Малайзия на место этапа 9 вместо Бахрейна (между Китаем и Японией по датам) -> 201 (Id 6)
+POST {{host}}/api/grand-prix
+Content-Type: application/json
+
+{ "name": "Malaysian Grand Prix", "circuitName": "Sepang", "country": "Malaysia", "roundNumber": 9, "year": 2026 }
+
+### Сессии Малайзии, уже завершённые (Id 13 и 14)
+POST {{host}}/api/sessions
+Content-Type: application/json
+
+{ "grandPrixId": 6, "name": "Qualifying", "type": "Qualifying", "dateStart": "2026-03-21T08:00:00Z", "dateEnd": "2026-03-21T09:00:00Z", "status": "Completed" }
+
+###
+POST {{host}}/api/sessions
+Content-Type: application/json
+
+{ "grandPrixId": 6, "name": "Race", "type": "Race", "dateStart": "2026-03-22T07:00:00Z", "dateEnd": "2026-03-22T09:00:00Z", "status": "Completed" }
+
+### Перенумерация: Австралия 1, Китай 2, Малайзия 3, Япония 4, Бахрейн (отменён) 0 в конце
+POST {{host}}/api/grand-prix/renumber?year=2026
+
+### Номер 3 теперь занят -> 409
+POST {{host}}/api/grand-prix
+Content-Type: application/json
+
+{ "name": "Another", "circuitName": "Track", "country": "Land", "roundNumber": 3, "year": 2026 }
+
+### Сезона нет -> 404
+POST {{host}}/api/grand-prix/renumber?year=1999
+
+
+### ===== Сезоны =====
+
+### Список: 2026 (календарь не отмечен, isFinished = true), 2027 (isFinished = false)
+GET {{host}}/api/seasons
+
+### Календарь не отмечен -> 409
+POST {{host}}/api/seasons/2026/titles
+
+### Сезона нет -> 404
+POST {{host}}/api/seasons/1999/titles
+
+### Администратор отмечает календарь 2026 полным -> 200
+PUT {{host}}/api/seasons/2026
+Content-Type: application/json
+
+{ "isCalendarComplete": true }
+
+### Сезон 2027 без отметки -> 409
+POST {{host}}/api/seasons/2027/titles
+
+### Титулы 2026: чемпионат 1 -> пользователь 1, чемпионат 2 -> пользователь 3 (Id 4 и 5)
+POST {{host}}/api/seasons/2026/titles
+
+### Повторно -> 409, уже выданы
+POST {{host}}/api/seasons/2026/titles
+
+### titlesAwardedAt заполнено
+GET {{host}}/api/seasons/2026
+
+### Снять отметку после выдачи титулов нельзя -> 409
+PUT {{host}}/api/seasons/2026
+Content-Type: application/json
+
+{ "isCalendarComplete": false }
+
+### Пересчёт очков текущего сезона -> ничего не меняется, если всё согласовано
+POST {{host}}/api/seasons/reset-points
