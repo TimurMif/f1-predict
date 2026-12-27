@@ -9,7 +9,7 @@ namespace F1Predict.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/sessions")]
-public class SessionsController(ISessionService sessionService) : ControllerBase
+public class SessionsController(ISessionService sessionService, IScoringService scoringService) : ControllerBase
 {
     /// <summary>
     /// Список сессий по порядку начала; параметр grandPrixId оставляет только сессии этапа.
@@ -44,6 +44,13 @@ public class SessionsController(ISessionService sessionService) : ControllerBase
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(int id, [FromBody] SessionEditDto dto)
         => await sessionService.UpdateAsync(id, dto) ? NoContent() : NotFound();
+    
+    /// <summary>
+    /// Подсчитать (или пересчитать) очки за все прогнозы на завершённую сессию.
+    /// </summary>
+    [HttpPost("{id:int}/score")]
+    public async Task<ActionResult<ScoringSummaryDto>> Score(int id)
+        => Ok(await scoringService.ScoreSessionAsync(id));
 
     /// <summary>
     /// Удалить сессию (только если на неё нет прогнозов; результаты удаляются вместе с ней).

@@ -84,3 +84,62 @@ X-User-Id: 4
 DELETE {{host}}/api/championships/1/members/me
 X-User-Id: 2
 
+
+
+
+### Квалификация этапа 1: один прогноз, 5 очков за подиум + 3 за точное время = 8
+POST {{host}}/api/sessions/1/score
+
+### Гонка этапа 1: три прогноза, 6 + 4 + 1 = 11
+POST {{host}}/api/sessions/2/score
+
+### Остальные завершённые сессии (3-8)
+POST {{host}}/api/sessions/3/score
+
+###
+POST {{host}}/api/sessions/4/score
+
+###
+POST {{host}}/api/sessions/5/score
+
+###
+POST {{host}}/api/sessions/6/score
+
+###
+POST {{host}}/api/sessions/7/score
+
+###
+POST {{host}}/api/sessions/8/score
+
+### Повторный подсчёт ничего не меняет (те же числа, очки пользователей не удваиваются)
+POST {{host}}/api/sessions/2/score
+
+### Очки по прогнозам: прогноз 6 (Антонелли-Расселл-Норрис + время 91.500 при реальных 91.480) = 9
+GET {{host}}/api/predictions/6
+X-User-Id: 2
+
+### Очки пользователей после подсчёта: 1 -> 20, 2 -> 13, 3 -> 9, 4 -> 10, 5 -> 5
+GET {{host}}/api/users
+
+### Таблица чемпионата 1: пользователь 1 (20), пользователь 2 (13), пользователь 4 (10)
+GET {{host}}/api/championships/1/standings
+X-User-Id: 1
+
+### Таблица чемпионата 2: пользователь 3 (9), пользователь 5 (5)
+GET {{host}}/api/championships/2/standings
+X-User-Id: 3
+
+### Запланированная сессия -> 409
+POST {{host}}/api/sessions/9/score
+
+### Несуществующая сессия -> 404
+POST {{host}}/api/sessions/999/score
+
+### Завершённая сессия без результатов: сначала создаём её...
+POST {{host}}/api/sessions
+Content-Type: application/json
+
+{ "grandPrixId": 4, "name": "Sprint", "type": "Sprint", "dateStart": "2026-12-01T10:00:00Z", "dateEnd": "2026-12-01T11:00:00Z", "status": "Completed" }
+
+### ...и пробуем считать (Id 11) -> 409, нужны результаты
+POST {{host}}/api/sessions/11/score

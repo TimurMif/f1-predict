@@ -47,6 +47,7 @@ public class UserRepository(F1PredictContext context) : IRepository<User>
         existing.Nickname = entity.Nickname;
         existing.VkId = entity.VkId;
         existing.TelegramId = entity.TelegramId;
+        existing.Points = entity.Points;
         
         return Task.FromResult(true);
     }

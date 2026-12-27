@@ -43,6 +43,7 @@ builder.Services.AddScoped<ITitleService, TitleService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IUserInChampionshipService, UserInChampionshipService>();
 builder.Services.AddScoped<IUsersChampionshipService, UsersChampionshipService>();
+builder.Services.AddScoped<IScoringService, ScoringService>();
 
 builder.Services.AddOpenApi();
 

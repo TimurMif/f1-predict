@@ -55,6 +55,7 @@ public class PredictionRepository(F1PredictContext context) : IRepository<Predic
         existing.DriverTopThree = entity.DriverTopThree;
         existing.DriverTopThreeId = entity.DriverTopThreeId;
         existing.Edited = entity.Edited;
+        existing.TotalPointsForThisPrediction = entity.TotalPointsForThisPrediction;
         
         return Task.FromResult(true);
     }
