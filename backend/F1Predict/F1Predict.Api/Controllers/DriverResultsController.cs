@@ -1,5 +1,7 @@
+using F1Predict.Api.Authentication;
 using F1Predict.Contracts.Dto;
 using F1Predict.Contracts.ServiceInterfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace F1Predict.Api.Controllers;
@@ -9,12 +11,14 @@ namespace F1Predict.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/driver-results")]
+[Authorize(Roles = Roles.Admin)]
 public class DriverResultsController(IDriverResultService driverResultService) : ControllerBase
 {
     /// <summary>
     /// Результаты пилотов; параметр sessionId оставляет только результаты сессии по порядку позиций.
     /// </summary>
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<List<DriverResultDto>>> GetAll([FromQuery] int? sessionId)
         => Ok(await driverResultService.GetAllAsync(sessionId));
 
@@ -22,6 +26,7 @@ public class DriverResultsController(IDriverResultService driverResultService) :
     /// Результат пилота по Id.
     /// </summary>
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<ActionResult<DriverResultDto>> GetById(int id)
     {
         var result = await driverResultService.GetByIdAsync(id);

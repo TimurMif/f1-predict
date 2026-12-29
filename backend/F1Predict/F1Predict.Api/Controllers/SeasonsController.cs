@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
+using F1Predict.Api.Authentication;
 using F1Predict.Contracts.Dto;
 using F1Predict.Contracts.ServiceInterfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace F1Predict.Api.Controllers;
@@ -10,12 +12,14 @@ namespace F1Predict.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/seasons")]
+[Authorize(Roles = Roles.Admin)]
 public class SeasonsController(ISeasonService seasonService) : ControllerBase
 {
     /// <summary>
     /// Все сезоны с признаками: календарь внесён, сезон завершён, титулы выданы.
     /// </summary>
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<List<SeasonDto>>> GetAll()
         => Ok(await seasonService.GetAllAsync());
 
@@ -23,6 +27,7 @@ public class SeasonsController(ISeasonService seasonService) : ControllerBase
     /// Сезон по году.
     /// </summary>
     [HttpGet("{year:int}")]
+    [AllowAnonymous]
     public async Task<ActionResult<SeasonDto>> GetByYear([Range(1950, 2100)] int year)
     {
         var season = await seasonService.GetByYearAsync(year);

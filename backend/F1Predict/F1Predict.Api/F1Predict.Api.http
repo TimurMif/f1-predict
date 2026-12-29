@@ -258,3 +258,162 @@ Content-Type: application/json
 
 ### Пересчёт очков текущего сезона -> ничего не меняется, если всё согласовано
 POST {{host}}/api/seasons/reset-points
+
+
+
+
+
+
+### ===== Токены для тестов =====
+
+### Администратор (пользователь 1 с ролью Admin)
+POST {{host}}/api/auth/dev-login
+Content-Type: application/json
+
+{ "userId": 1, "asAdmin": true }
+
+> {% client.global.set("adminToken", response.body.accessToken); %}
+
+### Обычный пользователь 1
+POST {{host}}/api/auth/dev-login
+Content-Type: application/json
+
+{ "userId": 1, "asAdmin": false }
+
+> {% client.global.set("token1", response.body.accessToken); %}
+
+### Обычный пользователь 2 
+POST {{host}}/api/auth/dev-login
+Content-Type: application/json
+
+{ "userId": 2, "asAdmin": false }
+
+> {% client.global.set("token2", response.body.accessToken); %}
+
+### Обычный пользователь 3 (Дмитрий)
+POST {{host}}/api/auth/dev-login
+Content-Type: application/json
+
+{ "userId": 3, "asAdmin": false }
+
+> {% client.global.set("token3", response.body.accessToken); %}
+
+### Обычный пользователь 4 (Анна)
+POST {{host}}/api/auth/dev-login
+Content-Type: application/json
+
+{ "userId": 4, "asAdmin": false }
+
+> {% client.global.set("token4", response.body.accessToken); %}
+
+### Обычный пользователь 5 (Иван)
+POST {{host}}/api/auth/dev-login
+Content-Type: application/json
+
+{ "userId": 5, "asAdmin": false }
+
+> {% client.global.set("token5", response.body.accessToken); %}
+
+### ===== Доступ =====
+
+### Текущий пользователь -> 200
+GET {{host}}/api/auth/me
+Authorization: Bearer {{token1}}
+
+### Без токена -> 401
+GET {{host}}/api/auth/me
+
+### Публичные данные без токена -> 200
+GET {{host}}/api/drivers
+
+### Прогнозы без токена -> 401
+GET {{host}}/api/predictions
+
+### Прогнозы с токеном -> 200
+GET {{host}}/api/predictions
+Authorization: Bearer {{token1}}
+
+### Создание пилота без токена -> 401
+POST {{host}}/api/drivers
+Content-Type: application/json
+
+{ "firstName": "Test", "lastName": "Driver", "number": "99", "nationality": "Testland", "points": 0, "constructorId": 11 }
+
+### Обычный пользователь -> 403
+POST {{host}}/api/drivers
+Content-Type: application/json
+Authorization: Bearer {{token1}}
+
+{ "firstName": "Test", "lastName": "Driver", "number": "99", "nationality": "Testland", "points": 0, "constructorId": 11 }
+
+### Администратор -> 201
+POST {{host}}/api/drivers
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{ "firstName": "Test", "lastName": "Driver", "number": "99", "nationality": "Testland", "points": 0, "constructorId": 11 }
+
+
+### ===== Вход через Telegram (с подписью, как от виджета) =====
+
+### 1. Подписанные данные нового пользователя
+GET {{host}}/api/auth/dev/telegram-sample?id=777001&firstName=Tester&username=tg_tester
+
+> {% client.global.set("tgPayload", JSON.stringify(response.body)); %}
+
+### 2. Вход -> 200, isNewUser = true, ник tg_tester
+POST {{host}}/api/auth/telegram
+Content-Type: application/json
+
+{{tgPayload}}
+
+### 3. Тот же вход ещё раз -> isNewUser = false, тот же пользователь
+POST {{host}}/api/auth/telegram
+Content-Type: application/json
+
+{{tgPayload}}
+
+### Поддельная подпись -> 401
+POST {{host}}/api/auth/telegram
+Content-Type: application/json
+
+{ "id": 777001, "first_name": "Tester", "auth_date": 1782000000, "hash": "deadbeef" }
+
+### Подписано правильно, но данные старые -> 401
+GET {{host}}/api/auth/dev/telegram-sample?id=777001&firstName=Tester&authDate=1700000000
+
+> {% client.global.set("tgOld", JSON.stringify(response.body)); %}
+
+###
+POST {{host}}/api/auth/telegram
+Content-Type: application/json
+
+{{tgOld}}
+
+
+### ===== Привязка Telegram к существующему профилю =====
+
+### Данные другого Telegram-аккаунта
+GET {{host}}/api/auth/dev/telegram-sample?id=777002&firstName=Linked&username=tg_linked
+
+> {% client.global.set("tgLink", JSON.stringify(response.body)); %}
+
+### Пользователь 1 (у него был только VK) привязывает Telegram -> 200
+POST {{host}}/api/auth/link/telegram
+Content-Type: application/json
+Authorization: Bearer {{token1}}
+
+{{tgLink}}
+
+### Этот Telegram уже у пользователя 1: пользователь 2 не может его привязать -> 409
+POST {{host}}/api/auth/link/telegram
+Content-Type: application/json
+Authorization: Bearer {{token2}}
+
+{{tgLink}}
+
+### Теперь вход через этот Telegram открывает профиль пользователя 1
+POST {{host}}/api/auth/telegram
+Content-Type: application/json
+
+{{tgLink}}

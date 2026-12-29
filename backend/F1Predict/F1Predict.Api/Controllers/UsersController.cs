@@ -1,6 +1,8 @@
 using F1Predict.Contracts.Dto;
 using F1Predict.Contracts.ServiceInterfaces;
 using Microsoft.AspNetCore.Mvc;
+using F1Predict.Api.Authentication;
+using Microsoft.AspNetCore.Authorization;
 
 namespace F1Predict.Api.Controllers;
 
@@ -11,9 +13,6 @@ namespace F1Predict.Api.Controllers;
 [Route("api/users")]
 public class UsersController(IUserService userService) : ControllerBase
 {
-    // Временная замена авторизации: Id текущего пользователя передаётся в заголовке
-    private const string CurrentUserHeader = ApiHeaders.CurrentUser;
-
     /// <summary>
     /// Список всех пользователей.
     /// </summary>
@@ -35,6 +34,7 @@ public class UsersController(IUserService userService) : ControllerBase
     /// Зарегистрировать пользователя (нужен VkId или TelegramId).
     /// </summary>
     [HttpPost]
+    [Authorize(Roles = Roles.Admin)]
     public async Task<ActionResult<UserDto>> Create([FromBody] UserEditDto dto)
     {
         var created = await userService.CreateAsync(dto);
@@ -48,7 +48,7 @@ public class UsersController(IUserService userService) : ControllerBase
     public async Task<IActionResult> Update(
         int id,
         [FromBody] UserEditDto dto,
-        [FromHeader(Name = CurrentUserHeader)] int currentUserId)
+        [CurrentUserId] int currentUserId)
         => await userService.UpdateAsync(id, currentUserId, dto) ? NoContent() : NotFound();
 
     /// <summary>
@@ -57,6 +57,6 @@ public class UsersController(IUserService userService) : ControllerBase
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(
         int id,
-        [FromHeader(Name = CurrentUserHeader)] int currentUserId)
+        [CurrentUserId] int currentUserId)
         => await userService.DeleteAsync(id, currentUserId) ? NoContent() : NotFound();
 }

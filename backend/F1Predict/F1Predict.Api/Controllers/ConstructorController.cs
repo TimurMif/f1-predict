@@ -1,5 +1,7 @@
+using F1Predict.Api.Authentication;
 using F1Predict.Contracts.Dto;
 using F1Predict.Contracts.ServiceInterfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace F1Predict.Api.Controllers;
@@ -9,12 +11,14 @@ namespace F1Predict.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/constructor")]
+[Authorize(Roles = Roles.Admin)]
 public class ConstructorController(IConstructorService constructorService) : ControllerBase
 {
     /// <summary>
     /// Список всех команд Формулы 1.
     /// </summary>
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<List<ConstructorDto>>> GetAll()
         => Ok(await constructorService.GetAllAsync());
 
@@ -22,6 +26,7 @@ public class ConstructorController(IConstructorService constructorService) : Con
     /// Возвращает команду по Id
     /// </summary>
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<ActionResult<ConstructorDto>> GetById(int id)
     {
         var constructor = await constructorService.GetByIdAsync(id);

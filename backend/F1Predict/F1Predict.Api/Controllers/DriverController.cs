@@ -1,5 +1,7 @@
+using F1Predict.Api.Authentication;
 using F1Predict.Contracts.Dto;
 using F1Predict.Contracts.ServiceInterfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace F1Predict.Api.Controllers;
@@ -9,12 +11,14 @@ namespace F1Predict.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/drivers")]
+[Authorize(Roles = Roles.Admin)]
 public class DriversController(IDriverService driverService) : ControllerBase
 {
     /// <summary>
     /// Список всех пилотов с их командами.
     /// </summary>
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<List<DriverDto>>> GetAll()
         => Ok(await driverService.GetAllAsync());
 
@@ -22,6 +26,7 @@ public class DriversController(IDriverService driverService) : ControllerBase
     /// Пилот по Id.
     /// </summary>
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<ActionResult<DriverDto>> GetById(int id)
     {
         var driver = await driverService.GetByIdAsync(id);

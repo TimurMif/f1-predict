@@ -1,6 +1,7 @@
 using F1Predict.Contracts.Dto;
 using F1Predict.Contracts.ServiceInterfaces;
 using Microsoft.AspNetCore.Mvc;
+using F1Predict.Api.Authentication;
 
 namespace F1Predict.Api.Controllers;
 
@@ -19,7 +20,7 @@ public class UsersChampionshipsController(
     /// </summary>
     [HttpGet]
     public async Task<ActionResult<List<UsersChampionshipDto>>> GetAll(
-        [FromHeader(Name = ApiHeaders.CurrentUser)] int currentUserId)
+        [CurrentUserId] int currentUserId)
         => Ok(await championshipService.GetAllAsync(currentUserId));
 
     /// <summary>
@@ -28,7 +29,7 @@ public class UsersChampionshipsController(
     [HttpGet("{id:int}")]
     public async Task<ActionResult<UsersChampionshipDto>> GetById(
         int id,
-        [FromHeader(Name = ApiHeaders.CurrentUser)] int currentUserId)
+        [CurrentUserId] int currentUserId)
     {
         var championship = await championshipService.GetByIdAsync(id, currentUserId);
         return championship is null ? NotFound() : Ok(championship);
@@ -40,7 +41,7 @@ public class UsersChampionshipsController(
     [HttpGet("{id:int}/standings")]
     public async Task<ActionResult<List<UserInChampionshipDto>>> GetStandings(
         int id,
-        [FromHeader(Name = ApiHeaders.CurrentUser)] int currentUserId)
+        [CurrentUserId] int currentUserId)
         => Ok(await championshipService.GetStandingsAsync(id, currentUserId));
 
     /// <summary>
@@ -49,7 +50,7 @@ public class UsersChampionshipsController(
     [HttpGet("{id:int}/invite-code")]
     public async Task<ActionResult<InviteCodeDto>> GetInviteCode(
         int id,
-        [FromHeader(Name = ApiHeaders.CurrentUser)] int currentUserId)
+        [CurrentUserId] int currentUserId)
     {
         var code = await championshipService.GetInviteCodeAsync(id, currentUserId);
         return code is null ? NotFound() : Ok(new InviteCodeDto { InviteCode = code });
@@ -61,7 +62,7 @@ public class UsersChampionshipsController(
     [HttpPost]
     public async Task<ActionResult<UsersChampionshipDto>> Create(
         [FromBody] UsersChampionshipEditDto dto,
-        [FromHeader(Name = ApiHeaders.CurrentUser)] int currentUserId)
+        [CurrentUserId] int currentUserId)
     {
         var created = await championshipService.CreateAsync(currentUserId, dto);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
@@ -73,7 +74,7 @@ public class UsersChampionshipsController(
     [HttpPost("join")]
     public async Task<ActionResult<UserInChampionshipDto>> Join(
         [FromBody] UserInChampionshipEditDto dto,
-        [FromHeader(Name = ApiHeaders.CurrentUser)] int currentUserId)
+        [CurrentUserId] int currentUserId)
     {
         var joined = await membershipService.JoinAsync(currentUserId, dto);
         return CreatedAtAction(nameof(GetById), new { id = joined.ChampionshipId }, joined);
@@ -86,7 +87,7 @@ public class UsersChampionshipsController(
     public async Task<IActionResult> Update(
         int id,
         [FromBody] UsersChampionshipEditDto dto,
-        [FromHeader(Name = ApiHeaders.CurrentUser)] int currentUserId)
+        [CurrentUserId] int currentUserId)
         => await championshipService.UpdateAsync(id, currentUserId, dto) ? NoContent() : NotFound();
 
     /// <summary>
@@ -95,7 +96,7 @@ public class UsersChampionshipsController(
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(
         int id,
-        [FromHeader(Name = ApiHeaders.CurrentUser)] int currentUserId)
+        [CurrentUserId] int currentUserId)
         => await championshipService.DeleteAsync(id, currentUserId) ? NoContent() : NotFound();
 
     /// <summary>
@@ -105,7 +106,7 @@ public class UsersChampionshipsController(
     public async Task<IActionResult> Kick(
         int id,
         int userId,
-        [FromHeader(Name = ApiHeaders.CurrentUser)] int currentUserId)
+        [CurrentUserId] int currentUserId)
         => await membershipService.KickAsync(id, userId, currentUserId) ? NoContent() : NotFound();
     
     /// <summary>
@@ -114,6 +115,6 @@ public class UsersChampionshipsController(
     [HttpDelete("{id:int}/members/me")]
     public async Task<IActionResult> Leave(
         int id,
-        [FromHeader(Name = ApiHeaders.CurrentUser)] int currentUserId)
+        [CurrentUserId] int currentUserId)
         => await membershipService.LeaveAsync(id, currentUserId) ? NoContent() : NotFound();
 }

@@ -1,5 +1,7 @@
+using F1Predict.Api.Authentication;
 using F1Predict.Contracts.Dto;
 using F1Predict.Contracts.ServiceInterfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace F1Predict.Api.Controllers;
@@ -9,12 +11,14 @@ namespace F1Predict.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/titles")]
+[Authorize(Roles = Roles.Admin)]
 public class TitlesController(ITitleService titleService) : ControllerBase
 {
     /// <summary>
     /// Список титулов; параметр userId оставляет только титулы пользователя.
     /// </summary>
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<List<TitleDto>>> GetAll([FromQuery] int? userId)
         => Ok(await titleService.GetAllAsync(userId));
 
@@ -22,6 +26,7 @@ public class TitlesController(ITitleService titleService) : ControllerBase
     /// Титул по Id.
     /// </summary>
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<ActionResult<TitleDto>> GetById(int id)
     {
         var title = await titleService.GetByIdAsync(id);

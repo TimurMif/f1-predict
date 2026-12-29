@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
+using F1Predict.Api.Authentication;
 using F1Predict.Contracts.Dto;
 using F1Predict.Contracts.ServiceInterfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace F1Predict.Api.Controllers;
@@ -10,13 +12,14 @@ namespace F1Predict.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/grand-prix")]
+[Authorize(Roles = Roles.Admin)]
 public class GrandPrixController(IGrandPrixService grandPrixService) : ControllerBase
 {
     /// <summary>
     /// Список всех этапов с сессиями.
     /// </summary>
     [HttpGet]
-    [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<List<GrandPrixDto>>> GetAll([FromQuery] int? year)
         => Ok(await grandPrixService.GetAllAsync(year));
 
@@ -24,6 +27,7 @@ public class GrandPrixController(IGrandPrixService grandPrixService) : Controlle
     /// Этап по Id.
     /// </summary>
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<ActionResult<GrandPrixDto>> GetById(int id)
     {
         var grandPrix = await grandPrixService.GetByIdAsync(id);

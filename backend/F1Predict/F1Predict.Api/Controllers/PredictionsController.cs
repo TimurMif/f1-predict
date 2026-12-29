@@ -1,6 +1,7 @@
 using F1Predict.Contracts.Dto;
 using F1Predict.Contracts.ServiceInterfaces;
 using Microsoft.AspNetCore.Mvc;
+using F1Predict.Api.Authentication;
 
 namespace F1Predict.Api.Controllers;
 
@@ -20,7 +21,7 @@ public class PredictionsController(IPredictionService predictionService) : Contr
     public async Task<ActionResult<List<PredictionDto>>> GetAll(
         [FromQuery] int? userId,
         [FromQuery] int? sessionId,
-        [FromHeader(Name = ApiHeaders.CurrentUser)] int currentUserId)
+        [CurrentUserId] int currentUserId)
         => Ok(await predictionService.GetAllAsync(userId, sessionId, currentUserId));
 
     /// <summary>
@@ -29,7 +30,7 @@ public class PredictionsController(IPredictionService predictionService) : Contr
     [HttpGet("{id:int}")]
     public async Task<ActionResult<PredictionDto>> GetById(
         int id,
-        [FromHeader(Name = ApiHeaders.CurrentUser)] int currentUserId)
+        [CurrentUserId] int currentUserId)
     {
         var prediction = await predictionService.GetByIdAsync(id, currentUserId);
         return prediction is null ? NotFound() : Ok(prediction);
@@ -41,7 +42,7 @@ public class PredictionsController(IPredictionService predictionService) : Contr
     [HttpPost]
     public async Task<ActionResult<PredictionDto>> Create(
         [FromBody] PredictionEditDto dto,
-        [FromHeader(Name = ApiHeaders.CurrentUser)] int currentUserId)
+        [CurrentUserId] int currentUserId)
     {
         var created = await predictionService.CreateAsync(currentUserId, dto);
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
@@ -54,7 +55,7 @@ public class PredictionsController(IPredictionService predictionService) : Contr
     public async Task<IActionResult> Update(
         int id,
         [FromBody] PredictionEditDto dto,
-        [FromHeader(Name = ApiHeaders.CurrentUser)] int currentUserId)
+        [CurrentUserId] int currentUserId)
         => await predictionService.UpdateAsync(id, currentUserId, dto) ? NoContent() : NotFound();
 
     /// <summary>
@@ -63,6 +64,6 @@ public class PredictionsController(IPredictionService predictionService) : Contr
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(
         int id,
-        [FromHeader(Name = ApiHeaders.CurrentUser)] int currentUserId)
+        [CurrentUserId] int currentUserId)
         => await predictionService.DeleteAsync(id, currentUserId) ? NoContent() : NotFound();
 }

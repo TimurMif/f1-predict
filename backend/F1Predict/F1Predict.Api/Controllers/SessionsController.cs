@@ -1,5 +1,7 @@
+using F1Predict.Api.Authentication;
 using F1Predict.Contracts.Dto;
 using F1Predict.Contracts.ServiceInterfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace F1Predict.Api.Controllers;
@@ -9,12 +11,14 @@ namespace F1Predict.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/sessions")]
+[Authorize(Roles = Roles.Admin)]
 public class SessionsController(ISessionService sessionService, IScoringService scoringService) : ControllerBase
 {
     /// <summary>
     /// Список сессий по порядку начала; параметр grandPrixId оставляет только сессии этапа.
     /// </summary>
     [HttpGet]
+    [AllowAnonymous]
     public async Task<ActionResult<List<SessionDto>>> GetAll([FromQuery] int? grandPrixId)
         => Ok(await sessionService.GetAllAsync(grandPrixId));
 
@@ -22,6 +26,7 @@ public class SessionsController(ISessionService sessionService, IScoringService 
     /// Сессия по Id.
     /// </summary>
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<ActionResult<SessionDto>> GetById(int id)
     {
         var session = await sessionService.GetByIdAsync(id);

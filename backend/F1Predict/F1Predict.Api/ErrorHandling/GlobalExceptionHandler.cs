@@ -16,6 +16,7 @@ public class GlobalExceptionHandler(
     {
         var (statusCode, title) = exception switch
         {
+            UnauthorizedException => (StatusCodes.Status401Unauthorized, "Не авторизован"),
             BadRequestException => (StatusCodes.Status400BadRequest, "Некорректный запрос"),
             NotFoundException => (StatusCodes.Status404NotFound, "Не найдено"),
             ForbiddenException => (StatusCodes.Status403Forbidden, "Доступ запрещён"),
