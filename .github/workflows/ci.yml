@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    env:
+      Jwt__Key: ${{ secrets.JWT_KEY }}
+      Jwt__Issuer: f1-predict
+      Jwt__Audience: f1-predict-api
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore
+        run: dotnet restore backend/F1Predict/F1Predict.sln
+
+      - name: Build
+        run: dotnet build backend/F1Predict/F1Predict.sln --no-restore -c Release
+
+      - name: Test
+        run: dotnet test backend/F1Predict/F1Predict.sln --no-build -c Release --verbosity normal
