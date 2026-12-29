@@ -14,13 +14,11 @@ public static class PredictionScoreCalculator
     /// <summary>Очки за пилота, который финишировал на 1 позицию выше или ниже</summary>
     public const int OffByOnePoints = 1;
 
-    /// <summary>Допустимая разница во времени круга (мс) и очки за неё; пороги идут по возрастанию.</summary>
-    private static readonly (int MaxDifferenceMs, int Points)[] LapTimeTiers =
-    [
-        (50, 3),
-        (200, 2),
-        (500, 1),
-    ];
+    /// <summary>Допустимое отклонение прогноза времени круга от лучшего времени сессии, мс (включительно)</summary>
+    public const int LapTimeToleranceMs = 100;
+
+    /// <summary>Очки за попадание в допуск по времени круга</summary>
+    public const int LapTimePoints = 2;
 
     /// <summary>
     /// Считает очки за прогноз по результатам сессии.
@@ -82,12 +80,6 @@ public static class PredictionScoreCalculator
         if (lapTimes.Count == 0) return 0;
 
         var difference = Math.Abs(predictedMs.Value - lapTimes.Min());
-
-        foreach (var (maxDifferenceMs, points) in LapTimeTiers)
-        {
-            if (difference <= maxDifferenceMs) return points;
-        }
-
-        return 0;
+        return difference <= LapTimeToleranceMs ? LapTimePoints : 0;
     }
 }
