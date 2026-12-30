@@ -34,7 +34,6 @@ builder.Services.AddControllers()
 builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-// EF Core репозитории
 builder.Services.AddScoped<IRepository<Constructor>, EfRepository<Constructor>>();
 builder.Services.AddScoped<IRepository<Driver>, EfDriverRepository>();
 builder.Services.AddScoped<IRepository<DriverResult>, EfDriverResultRepository>();
