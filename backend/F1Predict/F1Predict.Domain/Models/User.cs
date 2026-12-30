@@ -1,28 +1,35 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace F1Predict.Domain.Models;
 
 /// <summary>
 /// Класс для пользователя
 /// </summary>
+[Table("users")]
 public class User
 {
     /// <summary>
     /// Уникальный идентификатор
     /// </summary>
+    [Column("id")]
     public int Id { get; set; }
     
     /// <summary>
     /// Ник
     /// </summary>
+    [Column("nickname")]
     public required string Nickname { get; set; }
     
     /// <summary>
     /// Id для авторизаций по Vk
     /// </summary>
+    [Column("vk_id")]
     public string? VkId { get; set; }
     
     /// <summary>
     /// Id для авторизаций по Telegram
     /// </summary>
+    [Column("telegram_id")]
     public string? TelegramId { get; set; }
     
     /// <summary>
@@ -33,6 +40,7 @@ public class User
     /// <summary>
     /// Очки за сезон
     /// </summary>
+    [Column("points")]
     public int Points { get; set; }
     
     /// <summary>
