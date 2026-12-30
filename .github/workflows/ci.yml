@@ -9,23 +9,50 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-    env:
-      Jwt__Key: ${{ secrets.JWT_KEY }}
-      Jwt__Issuer: f1-predict
-      Jwt__Audience: f1-predict-api
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: f1
+          POSTGRES_PASSWORD: f1pass
+          POSTGRES_DB: f1predict
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
-      - uses: actions/checkout@v4
+    - uses: actions/checkout@v4
 
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '10.0.x'
 
-      - name: Restore
-        run: dotnet restore backend/F1Predict/F1Predict.sln
+    - name: Restore dependencies
+      run: dotnet restore backend/F1Predict/F1Predict.sln
 
-      - name: Build
-        run: dotnet build backend/F1Predict/F1Predict.sln --no-restore -c Release
+    - name: Build
+      run: dotnet build backend/F1Predict/F1Predict.sln --no-restore --configuration Release
 
-      - name: Test
-        run: dotnet test backend/F1Predict/F1Predict.sln --no-build -c Release --verbosity normal
+    - name: Test
+      run: dotnet test backend/F1Predict/F1Predict.sln --no-build --configuration Release --verbosity normal
+      env:
+        ConnectionStrings__Default: "Host=localhost;Port=5433;Database=f1predict;Username=f1;Password=f1pass"
+
+        Jwt__Key: ${{ secrets.JWT_KEY }}
+        Jwt__Issuer: "f1-predict"
+        Jwt__Audience: "f1-predict-api"
+        Jwt__AccessTokenMinutes: "1440"
+
+        FakeNow: "2027-01-02T10:00:00Z"
+
+        Database__AutoMigrate: "true"
+
+        Telegram__MaxAuthAgeSeconds: "600"
+
+        Cors__Origins: "http://localhost:5173"
