@@ -11,13 +11,18 @@ using F1Predict.Context;
 using F1Predict.Contracts.ServiceInterfaces;
 using F1Predict.Data;
 using F1Predict.Domain.Models;
+using F1Predict.Infrastructure.EfCore;
 using F1Predict.Infrastructure.Repository;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.AddServiceDefaults();
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -115,14 +120,30 @@ builder.Services.AddSingleton<TelegramAuthVerifier>();
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
+builder.AddNpgsqlDbContext<F1PredictDbContext>("Default");
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("Database:AutoMigrate"))
+{
+    using var scope = app.Services.CreateScope();
+    var database = scope.ServiceProvider.GetRequiredService<F1PredictDbContext>();
+    database.Database.Migrate();
+}
 
 app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
+    app.MapHealthChecks("/health").AllowAnonymous();
+
+    app.MapHealthChecks("/alive", new HealthCheckOptions
+    {
+        Predicate = r => r.Tags.Contains("live")
+    }).AllowAnonymous();
+    
     app.MapOpenApi().AllowAnonymous();
     app.MapScalarApiReference().AllowAnonymous();
 }
@@ -133,6 +154,7 @@ app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 
+app.MapDefaultEndpoints();
 app.MapControllers();
 
 app.Run();

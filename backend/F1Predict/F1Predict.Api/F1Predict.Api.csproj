@@ -8,6 +8,7 @@
   </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL" Version="13.6.5" />
         <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
         <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
@@ -21,6 +22,8 @@
     <ItemGroup>
       <ProjectReference Include="..\F1Predict.Application\F1Predict.Application.csproj" />
       <ProjectReference Include="..\F1Predict.InfrastructureInMemory\F1Predict.InfrastructureInMemory.csproj" />
+      <ProjectReference Include="..\F1Predict.ServiceDefaults\F1Predict.ServiceDefaults.csproj" />
+      <ProjectReference Include="..\F1Predict.Infrastructure.EfCore\F1Predict.Infrastructure.EfCore.csproj" />
     </ItemGroup>
 
 </Project>
