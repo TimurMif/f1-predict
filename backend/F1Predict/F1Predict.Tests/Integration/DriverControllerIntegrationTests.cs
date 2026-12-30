@@ -1,7 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using F1Predict.Contracts.Dto;
+using F1Predict.Infrastructure.EfCore;
 using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace F1Predict.Tests.Integration;
@@ -76,14 +79,12 @@ public class DriverControllerIntegrationTests : IClassFixture<CustomWebApplicati
     [Fact]
     public async Task CreateDriver_WithAdminToken_Returns201Created()
     {
-        // 1. Arrange: Получаем токен администратора
         var loginResponse = await _client.PostAsJsonAsync("/api/auth/dev-login", new { userId = 1, asAdmin = true });
         var authResult = await loginResponse.Content.ReadFromJsonAsync<AuthResultDto>();
-        
+    
         _client.DefaultRequestHeaders.Authorization = 
             new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", authResult!.AccessToken);
 
-        // 2. Act
         var payload = new DriverEditDto 
         { 
             FirstName = "AdminTest", 
@@ -93,13 +94,33 @@ public class DriverControllerIntegrationTests : IClassFixture<CustomWebApplicati
             Points = 0, 
             ConstructorId = 1 
         };
-        var response = await _client.PostAsJsonAsync("/api/drivers", payload);
 
-        // 3. Assert
-        response.StatusCode.Should().Be(HttpStatusCode.Created);
+        try
+        {
+            var response = await _client.PostAsJsonAsync("/api/drivers", payload);
+            
+            response.StatusCode.Should().Be(HttpStatusCode.Created);
         
-        var createdDriver = await response.Content.ReadFromJsonAsync<DriverDto>();
-        createdDriver.Should().NotBeNull();
-        createdDriver!.LastName.Should().Be("Driver");
+            var createdDriver = await response.Content.ReadFromJsonAsync<DriverDto>();
+            createdDriver.Should().NotBeNull();
+            createdDriver!.LastName.Should().Be("Driver");
+            createdDriver.Number.Should().Be("99");
+        }
+        finally
+        {
+            await CleanupTestDriverAsync("99");
+        }
+    }
+    
+    private async Task CleanupTestDriverAsync(string number)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<F1PredictDbContext>();
+        var driver = await db.Drivers.FirstOrDefaultAsync(d => d.Number == number);
+        if (driver is not null)
+        {
+            db.Drivers.Remove(driver);
+            await db.SaveChangesAsync();
+        }
     }
 }

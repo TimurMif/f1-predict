@@ -12,6 +12,7 @@ using F1Predict.Contracts.ServiceInterfaces;
 using F1Predict.Data;
 using F1Predict.Domain.Models;
 using F1Predict.Infrastructure.EfCore;
+using F1Predict.Infrastructure.EfCore.Repositories;
 using F1Predict.Infrastructure.Repository;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -33,18 +34,18 @@ builder.Services.AddControllers()
 builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-builder.Services.AddSingleton<F1PredictContext>(_ => DataSeeder.Seed());
-
-builder.Services.AddScoped<IRepository<Constructor>, ConstructorRepository>();
-builder.Services.AddScoped<IRepository<Driver>, DriverRepository>();
-builder.Services.AddScoped<IRepository<DriverResult>, DriverResultRepository>();
-builder.Services.AddScoped<IRepository<GrandPrix>, GrandPrixRepository>();
-builder.Services.AddScoped<IRepository<Prediction>, PredictionRepository>();
-builder.Services.AddScoped<IRepository<Session>, SessionRepository>();
-builder.Services.AddScoped<IRepository<Title>, TitleRepository>();
-builder.Services.AddScoped<IRepository<User>, UserRepository>();
-builder.Services.AddScoped<IRepository<UserInChampionship>, UserInChampionshipRepository>();
-builder.Services.AddScoped<IRepository<UsersChampionship>, UsersChampionshipRepository>();
+// EF Core репозитории
+builder.Services.AddScoped<IRepository<Constructor>, EfRepository<Constructor>>();
+builder.Services.AddScoped<IRepository<Driver>, EfDriverRepository>();
+builder.Services.AddScoped<IRepository<DriverResult>, EfDriverResultRepository>();
+builder.Services.AddScoped<IRepository<GrandPrix>, EfGrandPrixRepository>();
+builder.Services.AddScoped<IRepository<Prediction>, EfPredictionRepository>();
+builder.Services.AddScoped<IRepository<Session>, EfSessionRepository>();
+builder.Services.AddScoped<IRepository<Title>, EfTitleRepository>();
+builder.Services.AddScoped<IRepository<User>, EfUserRepository>();
+builder.Services.AddScoped<IRepository<UserInChampionship>, EfUserInChampionshipRepository>();
+builder.Services.AddScoped<IRepository<UsersChampionship>, EfUsersChampionshipRepository>();
+builder.Services.AddScoped<IRepository<Season>, EfRepository<Season>>();
 
 builder.Services.AddScoped<IConstructorService, ConstructorService>();
 builder.Services.AddScoped<IDriverService, DriverService>();
@@ -66,7 +67,6 @@ TimeProvider timeProvider =
 
 builder.Services.AddSingleton(timeProvider);
 
-builder.Services.AddScoped<IRepository<Season>, SeasonRepository>();
 builder.Services.AddScoped<ISeasonService, SeasonService>();
 builder.Services.AddHostedService<SeasonMaintenanceService>();
 
