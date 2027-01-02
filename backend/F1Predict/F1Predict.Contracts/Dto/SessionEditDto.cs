@@ -6,7 +6,7 @@ namespace F1Predict.Contracts.Dto;
 /// <summary>
 /// Класс Dto для редактирования Сессии
 /// </summary>
-public record SessionEditDto
+public record SessionEditDto : IValidatableObject
 {
     /// <summary>
     /// Идентификатор Гран при
@@ -18,7 +18,7 @@ public record SessionEditDto
     /// Название сессии
     /// </summary>
     [Required(ErrorMessage = "Название сессии обязательно")]
-    [StringLength(100, MinimumLength = 2, ErrorMessage = "Название сессии: от 2 до 100 символов")]
+    [StringLength(50, MinimumLength = 2, ErrorMessage = "Название сессии: от 2 до 50 символов")]
     public required string Name { get; init; }
     
     /// <summary>

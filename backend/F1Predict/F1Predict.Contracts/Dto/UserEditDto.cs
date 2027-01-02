@@ -10,16 +10,18 @@ public record UserEditDto
     /// Ник
     /// </summary>
     [Required(ErrorMessage = "Ник обязателен")]
-    [StringLength(50, MinimumLength = 2, ErrorMessage = "Ник: от 2 до 50 символов")]
+    [StringLength(32, MinimumLength = 2, ErrorMessage = "Ник: от 2 до 32 символов")]
     public required string Nickname { get; init; }
 
     /// <summary>
     /// Id во ВКонтакте. Задаётся при регистрации, при изменении профиля игнорируется.
     /// </summary>
+    [StringLength(64, ErrorMessage = "VkId: не более 64 символов")]
     public string? VkId { get; init; }
 
     /// <summary>
     /// Id в Telegram. Задаётся при регистрации, при изменении профиля игнорируется.
     /// </summary>
+    [StringLength(64, ErrorMessage = "TelegramId: не более 64 символов")]
     public string? TelegramId { get; init; }
 }
