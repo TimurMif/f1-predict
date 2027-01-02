@@ -13,8 +13,8 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         b.Property(u => u.VkId).HasMaxLength(64);
         b.Property(u => u.TelegramId).HasMaxLength(64);
         
-        b.HasIndex(u => u.VkId).IsUnique().HasFilter("\"VkId\" IS NOT NULL");
-        b.HasIndex(u => u.TelegramId).IsUnique().HasFilter("\"TelegramId\" IS NOT NULL");
+        b.HasIndex(u => u.VkId).IsUnique().HasFilter("\"vk_id\" IS NOT NULL");
+        b.HasIndex(u => u.TelegramId).IsUnique().HasFilter("\"telegram_id\" IS NOT NULL");
 
         b.HasData(DataSeederEf.Users);
     }

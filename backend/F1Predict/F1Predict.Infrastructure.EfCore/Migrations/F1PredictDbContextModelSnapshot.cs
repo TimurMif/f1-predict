@@ -1274,11 +1274,11 @@ namespace F1Predict.Infrastructure.EfCore.Migrations
 
                     b.HasIndex("TelegramId")
                         .IsUnique()
-                        .HasFilter("\"TelegramId\" IS NOT NULL");
+                        .HasFilter("\"telegram_id\" IS NOT NULL");
 
                     b.HasIndex("VkId")
                         .IsUnique()
-                        .HasFilter("\"VkId\" IS NOT NULL");
+                        .HasFilter("\"vk_id\" IS NOT NULL");
 
                     b.ToTable("users");
 
